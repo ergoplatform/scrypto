@@ -5,7 +5,7 @@ import scorex.nobleHashes.blake2bMod.blake2b
 import scorex.nobleHashes.sha256Mod.sha256
 import scorex.nobleHashes.utilsMod
 
-import scala.scalajs.js.typedarray.Uint8Array
+import scala.scalajs.js.typedarray._
 
 /** JS platform specific implementation of methods.
   * When shared code is compiled to JS, this implementation is used.
@@ -21,9 +21,6 @@ object Platform {
     * See createBlake2bDigest, createSha256Digest methods.
     */
   type Digest = utilsMod.Hash[_]
-
-  private def bytesToShorts(xs: Array[Byte]): Array[Short] =
-    xs.map(x => (x & 0xFF).toShort)
 
   private def uint8ArrayToBytes(jsShorts: Uint8Array): Array[Byte] = {
     jsShorts.toArray[Short].map(x => x.toByte)
@@ -67,7 +64,7 @@ object Platform {
                    bytes: Array[Byte],
                    inOff: Int,
                    inLen: Int): Unit = {
-    val in = Uint8Array.of(bytesToShorts(bytes.slice(inOff, inOff + inLen)): _*)
+    val in = new Uint8Array(bytes.toTypedArray.buffer, inOff, inLen)
     digest.update(in)
   }
 
